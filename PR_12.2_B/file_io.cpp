@@ -22,6 +22,7 @@ static bool IsCombiningMark(const string& s, size_t pos) {
            (b0 == 0xCD && b1 >= 0x80 && b1 <= 0xAF);
 }
 
+// Вирівнювання тексту по ширині клітинки з урахуванням кирилиці (UTF-8)
 static string FitCell(const string& raw, int width, bool rightAlign) {
     string out;
     int visible = 0;
@@ -60,6 +61,7 @@ static string FitCell(const string& raw, int width, bool rightAlign) {
     return rightAlign ? (string(pad, ' ') + out) : (out + string(pad, ' '));
 }
 
+// Безпечне зчитування цілого числа у заданому діапазоні
 static int ReadIntRange(const string& prompt, int minVal, int maxVal) {
     int val = 0;
     while (true) {
@@ -73,6 +75,7 @@ static int ReadIntRange(const string& prompt, int minVal, int maxVal) {
     }
 }
 
+// Зручне створення одного запису Student із зануленням буфера prizv
 static Student MakeStudent(const char* prizv, int kurs, Spec spec,
                            int fiz, int mat, int thirdMark) {
     Student s{};
@@ -86,6 +89,7 @@ static Student MakeStudent(const char* prizv, int kurs, Spec spec,
     return s;
 }
 
+// Створюємо бінарний файл із 6 студентами (покриває всі 5 спеціальностей)
 bool CreateDemoBIN(const string& fname) {
     ofstream fout(fname, ios::binary);
     if (!fout.is_open()) {
@@ -107,6 +111,7 @@ bool CreateDemoBIN(const string& fname) {
     return fout.good();
 }
 
+// Формування бінарного файлу студентів вручну з клавіатури
 bool CreateBIN(const string& fname) {
     ofstream fout(fname, ios::binary);
     if (!fout.is_open()) {
@@ -142,6 +147,7 @@ bool CreateBIN(const string& fname) {
     return fout.good();
 }
 
+// Послідовне читання файлу та вивід 9-стовпцевої таблиці (Рівень В)
 void PrintBIN(const string& fname) {
     ifstream fin(fname, ios::binary);
     if (!fin.is_open()) {

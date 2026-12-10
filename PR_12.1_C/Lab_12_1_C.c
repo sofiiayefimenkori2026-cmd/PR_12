@@ -19,25 +19,27 @@ int main(void) {
     SetConsoleOutputCP(1251);
 #endif
 
-    const char* srcName = "data_c.dat";
-    const char* dstName = "result_c.dat";
+    const char* srcName = "data_c.dat";   // вхідний бінарний файл
+    const char* dstName = "result_c.dat"; // результуючий файл (лише x < 0)
 
     printf("Лабораторна робота № 12.1 (мова C) — Варіант 8\n");
     printf("Переписування компонент, які не можуть бути значеннями sqrt(x) (x < 0)\n\n");
 
+    // 1. Формуємо та показуємо вхідний бінарний файл
     if (!CreateDemoBIN_C(srcName)) {
         printf("Помилка створення вхідного файлу \"%s\"!\n", srcName);
         return 1;
     }
-
     PrintBIN_C(srcName, "Вхідний бінарний файл");
 
+    // 2. Відбираємо компоненти x < 0 у новий файл
     int copied = ProcessBIN_C(srcName, dstName);
     if (copied < 0) {
         printf("Помилка опрацювання бінарних файлів!\n");
         return 1;
     }
 
+    // 3. Виводимо кількість і вміст результуючого файлу
     printf("\nКількість переписаних компонент (x < 0): %d\n\n", copied);
     PrintBIN_C(dstName, "Результуючий бінарний файл");
 

@@ -9,6 +9,7 @@
 
 using namespace std;
 
+// Завдання 1 (Варіант 8): обчислення середнього балу з кожного з 5 предметів
 SubjectAverages CalcSubjectAveragesBIN(const string& fname) {
     SubjectAverages avg{0.0, 0.0, 0.0, 0.0, 0.0};
     ifstream fin(fname, ios::binary);
@@ -20,12 +21,13 @@ SubjectAverages CalcSubjectAveragesBIN(const string& fname) {
     int cntAll = 0, cntProg = 0, cntChys = 0, cntPed = 0;
 
     Student s{};
-    // Послідовне читання записів без завантаження файлу в масив
+    // Читаємо по одному запису Student напряму з файлу (без масиву)
     while (fin.read(reinterpret_cast<char*>(&s), sizeof(Student))) {
         cntAll++;
         sumFiz += s.fizyka;
         sumMat += s.matematika;
 
+        // 3-й профільний предмет залежить від спеціальності (зберігається в union)
         if (s.spec == KN) {
             sumProg += s.programuvannya;
             cntProg++;
@@ -38,6 +40,7 @@ SubjectAverages CalcSubjectAveragesBIN(const string& fname) {
         }
     }
 
+    // Ділимо на відповідні лічильники (уникаємо ділення на 0)
     if (cntAll > 0) {
         avg.fizyka = static_cast<double>(sumFiz) / cntAll;
         avg.matematika = static_cast<double>(sumMat) / cntAll;
@@ -52,9 +55,10 @@ SubjectAverages CalcSubjectAveragesBIN(const string& fname) {
         avg.pedagogika = static_cast<double>(sumPed) / cntPed;
     }
 
-    return avg;
+    return avg; // повертаємо структуру середніх без виведення на екран
 }
 
+// Завдання 2 (Варіант 8): підрахунок студентів із оцінкою «5» або «4» з фізики
 int CountPhysics4or5BIN(const string& fname) {
     ifstream fin(fname, ios::binary);
     if (!fin.is_open()) {
@@ -63,6 +67,7 @@ int CountPhysics4or5BIN(const string& fname) {
 
     int count = 0;
     Student s{};
+    // Послідовний перегляд бінарного файлу
     while (fin.read(reinterpret_cast<char*>(&s), sizeof(Student))) {
         if (s.fizyka == 4 || s.fizyka == 5) {
             count++;

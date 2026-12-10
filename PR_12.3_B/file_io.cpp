@@ -22,6 +22,7 @@ static bool IsCombiningMark(const string& s, size_t pos) {
            (b0 == 0xCD && b1 >= 0x80 && b1 <= 0xAF);
 }
 
+// Вирівнювання тексту по ширині клітинки з урахуванням кирилиці (UTF-8)
 static string FitCell(const string& raw, int width, bool rightAlign) {
     string out;
     int visible = 0;
@@ -60,6 +61,7 @@ static string FitCell(const string& raw, int width, bool rightAlign) {
     return rightAlign ? (string(pad, ' ') + out) : (out + string(pad, ' '));
 }
 
+// Безпечне зчитування цілого числа у діапазоні (контроль помилок користувача)
 static int ReadIntRange(const string& prompt, int minVal, int maxVal) {
     int val = 0;
     while (true) {
@@ -144,6 +146,7 @@ bool CreateDemoBIN(const string& fname) {
     return fout.good();
 }
 
+// Формування бінарного файлу вручну з клавіатури
 bool CreateBIN(const string& fname) {
     ofstream fout(fname, ios::binary);
     if (!fout.is_open()) {
@@ -179,6 +182,7 @@ bool CreateBIN(const string& fname) {
     return fout.good();
 }
 
+// Визначення кількості записів у файлі: розмір файлу в байтах / sizeof(Student)
 int GetRecordCountBIN(const string& fname) {
     ifstream fin(fname, ios::binary);
     if (!fin.is_open()) {
@@ -192,6 +196,7 @@ int GetRecordCountBIN(const string& fname) {
     return static_cast<int>(bytes / static_cast<streamoff>(sizeof(Student)));
 }
 
+// Послідовний вивід бінарного файлу у вигляді таблиці (Рівень В)
 void PrintBIN(const string& fname, const string& title) {
     ifstream fin(fname, ios::binary);
     if (!fin.is_open()) {
@@ -209,6 +214,7 @@ void PrintBIN(const string& fname, const string& title) {
     cout << string(67, '=') << "\n";
 }
 
+// Вивід студентів у порядку індексного файлу idxFname через прямий доступ seekg
 void PrintIndexSortedBIN(const string& dataFname,
                          const string& idxFname,
                          const string& title) {

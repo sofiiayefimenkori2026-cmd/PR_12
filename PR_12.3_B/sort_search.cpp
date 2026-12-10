@@ -10,7 +10,7 @@
 
 using namespace std;
 
-// Допоміжні функції прямого доступу до записів бінарного файлу
+// Пряме читання запису Student за позицією index у бінарному файлі
 static Student ReadRecord(istream& fin, int index) {
     Student s{};
     fin.clear();
@@ -19,12 +19,14 @@ static Student ReadRecord(istream& fin, int index) {
     return s;
 }
 
+// Прямий запис структури Student у позицію index
 static void WriteRecord(ostream& fout, int index, const Student& s) {
     fout.clear();
     fout.seekp(static_cast<streamoff>(index) * static_cast<streamoff>(sizeof(Student)));
     fout.write(reinterpret_cast<const char*>(&s), sizeof(Student));
 }
 
+// Обмін двох записів Student місцями безпосередньо у файлі
 static void SwapRecords(fstream& f, int i, int j) {
     Student a = ReadRecord(f, i);
     Student b = ReadRecord(f, j);
@@ -32,6 +34,7 @@ static void SwapRecords(fstream& f, int i, int j) {
     WriteRecord(f, j, a);
 }
 
+// Пряме читання / запис / обмін індексів (int) в індексному файлі
 static int ReadIndex(istream& fin, int pos) {
     int val = 0;
     fin.clear();
@@ -65,6 +68,7 @@ bool ShouldPrecede(const Student& a, const Student& b) {
     return strcmp(a.prizv, b.prizv) > 0;
 }
 
+// Порівняння запису з шуканим ключем для бінарного пошуку (в тому ж порядку)
 static int CompareWithKey(const Student& s, int kurs, int thirdMark, const char* prizv) {
     if (s.kurs != kurs) {
         return (s.kurs < kurs) ? -1 : 1;
@@ -73,17 +77,19 @@ static int CompareWithKey(const Student& s, int kurs, int thirdMark, const char*
         return (s.programuvannya < thirdMark) ? -1 : 1;
     }
     int cmp = strcmp(s.prizv, prizv);
-    if (cmp > 0) return -1; // спадний порядок прізвищ
+    if (cmp > 0) return -1; // прізвища впорядковані за спаданням
     if (cmp < 0) return 1;
     return 0;
 }
 
+// 1. Фізичне бульбашкове сортування безпосередньо у бінарному файлі (без масиву)
 bool PhysicalSortBIN(const string& fname) {
-    fstream f(fname, ios::binary | ios::in | ios::out);
+    fstream f(fname, ios::binary | ios::in | ios::out); // одночасно читання і запис
     if (!f.is_open()) {
         return false;
     }
 
+    // Дізнаємося кількість записів через перехід у кінець файлу
     f.seekg(0, ios::end);
     int n = static_cast<int>(f.tellg() / static_cast<streamoff>(sizeof(Student)));
 
@@ -98,7 +104,7 @@ bool PhysicalSortBIN(const string& fname) {
             }
         }
         if (!swapped) {
-            break;
+            break; // файл уже відсортований
         }
     }
 
@@ -106,6 +112,7 @@ bool PhysicalSortBIN(const string& fname) {
     return f.good();
 }
 
+// 2. Побудова індексного файлу idxFname (оригінальний dataFname не змінюється)
 bool IndexSortBIN(const string& dataFname, const string& idxFname) {
     ifstream dataFile(dataFname, ios::binary);
     if (!dataFile.is_open()) {
@@ -115,6 +122,7 @@ bool IndexSortBIN(const string& dataFname, const string& idxFname) {
     dataFile.seekg(0, ios::end);
     int n = static_cast<int>(dataFile.tellg() / static_cast<streamoff>(sizeof(Student)));
 
+    // Спочатку записуємо в індексний файл номери записів 0, 1, ..., n-1
     {
         ofstream initIdx(idxFname, ios::binary);
         if (!initIdx.is_open()) {
@@ -130,7 +138,7 @@ bool IndexSortBIN(const string& dataFname, const string& idxFname) {
         return false;
     }
 
-    // Впорядкування індексного файлу безпосередньо на диску без масиву
+    // Сортуємо самі індекси в idxFile, порівнюючи відповідні записи з dataFile
     for (int i0 = 0; i0 < n - 1; i0++) {
         bool swapped = false;
         for (int i1 = 0; i1 < n - i0 - 1; i1++) {
@@ -152,6 +160,7 @@ bool IndexSortBIN(const string& dataFname, const string& idxFname) {
     return idxFile.good();
 }
 
+// 3. Бінарний пошук у фізично впорядкованому файлі (повертає індекс або -1)
 int BinSearchBIN(const string& fname,
                  const string& prizv,
                  int kurs,
@@ -166,19 +175,20 @@ int BinSearchBIN(const string& fname,
     int L = 0;
     int R = n - 1;
 
+    // Звужуємо інтервал пошуку [L; R] вдвічі на кожному кроці
     while (L <= R) {
         int m = L + (R - L) / 2;
         Student midRec = ReadRecord(fin, m);
         int cmp = CompareWithKey(midRec, kurs, thirdMark, prizv.c_str());
         if (cmp == 0) {
-            return m;
+            return m; // студента знайдено
         }
         if (cmp < 0) {
-            L = m + 1;
+            L = m + 1; // шукаємо у правій половині
         } else {
-            R = m - 1;
+            R = m - 1; // шукаємо у лівій половині
         }
     }
 
-    return -1;
+    return -1; // запис не знайдено
 }

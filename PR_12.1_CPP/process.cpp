@@ -9,12 +9,13 @@
 
 using namespace std;
 
+// Умова варіанту 8: значення sqrt(t) завжди >= 0,
+// тому НЕ можуть бути значеннями sqrt(t) лише від'ємні числа (x < 0)
 bool CannotBeSqrtValue_CPP(double x) {
-    // Область значень функції y = sqrt(t) — це [0; +inf),
-    // тому не можуть бути значеннями sqrt(t) строго від'ємні числа
     return x < 0.0;
 }
 
+// Переписує від'ємні числа з srcName у dstName і повертає їх кількість
 int ProcessBIN_CPP(const string& srcName, const string& dstName) {
     ifstream fin(srcName, ios::binary);
     if (!fin.is_open()) {
@@ -29,13 +30,13 @@ int ProcessBIN_CPP(const string& srcName, const string& dstName) {
     double x = 0.0;
     int copied = 0;
 
-    // Послідовне опрацювання безпосередньо у файлі без завантаження в масив
-    while (fin.read(reinterpret_cast<char*>(&x), sizeof(double))) {
-        if (CannotBeSqrtValue_CPP(x)) {
-            fout.write(reinterpret_cast<const char*>(&x), sizeof(double));
+    // Читаємо по одному числу напряму з файлу (масив не використовуємо)
+    while (fin.read((char*)&x, sizeof(double))) {
+        if (CannotBeSqrtValue_CPP(x)) { // якщо x < 0 — переписуємо у новий файл
+            fout.write((char*)&x, sizeof(double));
             copied++;
         }
     }
 
-    return fout.good() ? copied : -1;
+    return fout.good() ? copied : -1; // повертаємо кількість без виводу на екран
 }

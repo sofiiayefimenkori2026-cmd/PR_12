@@ -8,12 +8,14 @@
 #include "file_io.h"
 #include <stdio.h>
 
+// Записуємо демонстраційний набір дійсних чисел у бінарний файл
 bool CreateDemoBIN_C(const char* fname) {
-    FILE* fout = fopen(fname, "wb");
+    FILE* fout = fopen(fname, "wb"); // "wb" — запис у бінарному режимі
     if (fout == NULL) {
         return false;
     }
 
+    // Містить і від'ємні, і невід'ємні числа (0.0 теж може бути sqrt(0))
     const double sample[] = {
         -4.50, 0.00, 9.25, -0.75, 16.00,
         -12.40, 2.50, -3.14, 0.01, -8.00
@@ -21,6 +23,7 @@ bool CreateDemoBIN_C(const char* fname) {
     const size_t count = sizeof(sample) / sizeof(sample[0]);
 
     for (size_t i = 0; i < count; i++) {
+        // Пишемо по одному числу double безпосередньо у файл
         if (fwrite(&sample[i], sizeof(double), 1, fout) != 1) {
             fclose(fout);
             return false;
@@ -31,6 +34,7 @@ bool CreateDemoBIN_C(const char* fname) {
     return true;
 }
 
+// Формування бінарного файлу дійсних чисел вручну з клавіатури
 bool CreateBIN_C(const char* fname) {
     FILE* fout = fopen(fname, "wb");
     if (fout == NULL) {
@@ -58,8 +62,9 @@ bool CreateBIN_C(const char* fname) {
     return true;
 }
 
+// Послідовно читаємо числа double з бінарного файлу та виводимо на екран
 void PrintBIN_C(const char* fname, const char* title) {
-    FILE* fin = fopen(fname, "rb");
+    FILE* fin = fopen(fname, "rb"); // "rb" — читання у бінарному режимі
     if (fin == NULL) {
         printf("Помилка відкриття файлу \"%s\"!\n", fname);
         return;
@@ -68,6 +73,7 @@ void PrintBIN_C(const char* fname, const char* title) {
     printf("%s (%s):\n", title, fname);
     double x = 0.0;
     int count = 0;
+    // Читаємо по одному числу, поки файл не закінчиться (без масиву)
     while (fread(&x, sizeof(double), 1, fin) == 1) {
         printf("  %8.2f", x);
         count++;
