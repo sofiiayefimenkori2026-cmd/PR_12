@@ -9,20 +9,19 @@
 
 using namespace std;
 
-// Умова варіанту 8: значення sqrt(t) завжди >= 0,
-// тому НЕ можуть бути значеннями sqrt(t) лише від'ємні числа (x < 0)
+// Не може бути значенням sqrt(t), якщо x < 0
 bool CannotBeSqrtValue_CPP(double x) {
     return x < 0.0;
 }
 
-// Переписує від'ємні числа з srcName у dstName і повертає їх кількість
+// Читає srcName (read) і записує x < 0 у dstName (write)
 int ProcessBIN_CPP(const string& srcName, const string& dstName) {
-    ifstream fin(srcName, ios::binary);
+    ifstream fin(srcName, ios::binary);  // потік для read
     if (!fin.is_open()) {
         return -1;
     }
 
-    ofstream fout(dstName, ios::binary);
+    ofstream fout(dstName, ios::binary); // потік для write
     if (!fout.is_open()) {
         return -1;
     }
@@ -30,13 +29,12 @@ int ProcessBIN_CPP(const string& srcName, const string& dstName) {
     double x = 0.0;
     int copied = 0;
 
-    // Читаємо по одному числу напряму з файлу (масив не використовуємо)
-    while (fin.read((char*)&x, sizeof(double))) {
-        if (CannotBeSqrtValue_CPP(x)) { // якщо x < 0 — переписуємо у новий файл
-            fout.write((char*)&x, sizeof(double));
+    while (fin.read((char*)&x, sizeof(double))) {   // read із src
+        if (CannotBeSqrtValue_CPP(x)) {
+            fout.write((char*)&x, sizeof(double));  // write у dst
             copied++;
         }
     }
 
-    return fout.good() ? copied : -1; // повертаємо кількість без виводу на екран
+    return fout.good() ? copied : -1;
 }

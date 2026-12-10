@@ -22,27 +22,27 @@ int main() {
     SetConsoleOutputCP(1251);
 #endif
 
-    const string srcName = "data_cpp.dat";   // вхідний бінарний файл
-    const string dstName = "result_cpp.dat"; // результуючий файл (лише x < 0)
+    const string srcName = "data_cpp.dat";
+    const string dstName = "result_cpp.dat";
 
     cout << "Лабораторна робота № 12.1 (мова C++) — Варіант 8" << endl;
     cout << "Переписування компонент, які не можуть бути значеннями sqrt(x) (x < 0)\n" << endl;
 
-    // 1. Формуємо та показуємо вхідний бінарний файл
+    // Створення (write) та вивід (read) вхідного файлу
     if (!CreateDemoBIN_CPP(srcName)) {
         cout << "Помилка створення вхідного файлу \"" << srcName << "\"!" << endl;
         return 1;
     }
     PrintBIN_CPP(srcName, "Вхідний бінарний файл");
 
-    // 2. Відбираємо компоненти x < 0 у новий файл
+    // Фільтрація x < 0 (read -> write)
     int copied = ProcessBIN_CPP(srcName, dstName);
     if (copied < 0) {
         cout << "Помилка опрацювання бінарних файлів!" << endl;
         return 1;
     }
 
-    // 3. Виводимо кількість і вміст результуючого файлу
+    // Вивід результату (read)
     cout << "\nКількість переписаних компонент (x < 0): " << copied << "\n" << endl;
     PrintBIN_CPP(dstName, "Результуючий бінарний файл");
 

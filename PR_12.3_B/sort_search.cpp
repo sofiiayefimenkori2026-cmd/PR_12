@@ -10,23 +10,23 @@
 
 using namespace std;
 
-// Пряме читання запису Student за позицією index у бінарному файлі
+// Читання запису Student за індексом (seekg + read)
 static Student ReadRecord(istream& fin, int index) {
     Student s{};
     fin.clear();
     fin.seekg(static_cast<streamoff>(index) * static_cast<streamoff>(sizeof(Student)));
-    fin.read(reinterpret_cast<char*>(&s), sizeof(Student));
+    fin.read(reinterpret_cast<char*>(&s), sizeof(Student)); // read запису
     return s;
 }
 
-// Прямий запис структури Student у позицію index
+// Запис Student за індексом (seekp + write)
 static void WriteRecord(ostream& fout, int index, const Student& s) {
     fout.clear();
     fout.seekp(static_cast<streamoff>(index) * static_cast<streamoff>(sizeof(Student)));
-    fout.write(reinterpret_cast<const char*>(&s), sizeof(Student));
+    fout.write(reinterpret_cast<const char*>(&s), sizeof(Student)); // write запису
 }
 
-// Обмін двох записів Student місцями безпосередньо у файлі
+// Обмін двох записів у файлі (read + write)
 static void SwapRecords(fstream& f, int i, int j) {
     Student a = ReadRecord(f, i);
     Student b = ReadRecord(f, j);
@@ -34,21 +34,23 @@ static void SwapRecords(fstream& f, int i, int j) {
     WriteRecord(f, j, a);
 }
 
-// Пряме читання / запис / обмін індексів (int) в індексному файлі
+// Читання індексу (seekg + read)
 static int ReadIndex(istream& fin, int pos) {
     int val = 0;
     fin.clear();
     fin.seekg(static_cast<streamoff>(pos) * static_cast<streamoff>(sizeof(int)));
-    fin.read(reinterpret_cast<char*>(&val), sizeof(int));
+    fin.read(reinterpret_cast<char*>(&val), sizeof(int)); // read індексу
     return val;
 }
 
+// Запис індексу (seekp + write)
 static void WriteIndex(ostream& fout, int pos, int val) {
     fout.clear();
     fout.seekp(static_cast<streamoff>(pos) * static_cast<streamoff>(sizeof(int)));
-    fout.write(reinterpret_cast<const char*>(&val), sizeof(int));
+    fout.write(reinterpret_cast<const char*>(&val), sizeof(int)); // write індексу
 }
 
+// Обмін двох індексів у файлі (read + write)
 static void SwapIndices(fstream& idxFile, int i, int j) {
     int a = ReadIndex(idxFile, i);
     int b = ReadIndex(idxFile, j);
@@ -56,19 +58,18 @@ static void SwapIndices(fstream& idxFile, int i, int j) {
     WriteIndex(idxFile, j, a);
 }
 
-// Умова впорядкування (Варіант 8, Рівень В):
-// 1) курс (зрост.) -> 2) оцінка 3-го профільного предмету (зрост.) -> 3) прізвище (спад.)
+// Порядок: курс +, 3-я оцінка +, прізвище -
 bool ShouldPrecede(const Student& a, const Student& b) {
     if (a.kurs != b.kurs) {
         return a.kurs < b.kurs;
     }
-    if (a.programuvannya != b.programuvannya) { // спільна область пам'яті union
+    if (a.programuvannya != b.programuvannya) {
         return a.programuvannya < b.programuvannya;
     }
     return strcmp(a.prizv, b.prizv) > 0;
 }
 
-// Порівняння запису з шуканим ключем для бінарного пошуку (в тому ж порядку)
+// Порівняння запису з ключем пошуку
 static int CompareWithKey(const Student& s, int kurs, int thirdMark, const char* prizv) {
     if (s.kurs != kurs) {
         return (s.kurs < kurs) ? -1 : 1;
@@ -77,19 +78,18 @@ static int CompareWithKey(const Student& s, int kurs, int thirdMark, const char*
         return (s.programuvannya < thirdMark) ? -1 : 1;
     }
     int cmp = strcmp(s.prizv, prizv);
-    if (cmp > 0) return -1; // прізвища впорядковані за спаданням
+    if (cmp > 0) return -1;
     if (cmp < 0) return 1;
     return 0;
 }
 
-// 1. Фізичне бульбашкове сортування безпосередньо у бінарному файлі (без масиву)
+// Фізичне сортування у файлі (read + write через fstream)
 bool PhysicalSortBIN(const string& fname) {
-    fstream f(fname, ios::binary | ios::in | ios::out); // одночасно читання і запис
+    fstream f(fname, ios::binary | ios::in | ios::out); // read + write
     if (!f.is_open()) {
         return false;
     }
 
-    // Дізнаємося кількість записів через перехід у кінець файлу
     f.seekg(0, ios::end);
     int n = static_cast<int>(f.tellg() / static_cast<streamoff>(sizeof(Student)));
 
@@ -104,7 +104,7 @@ bool PhysicalSortBIN(const string& fname) {
             }
         }
         if (!swapped) {
-            break; // файл уже відсортований
+            break;
         }
     }
 
@@ -112,9 +112,9 @@ bool PhysicalSortBIN(const string& fname) {
     return f.good();
 }
 
-// 2. Побудова індексного файлу idxFname (оригінальний dataFname не змінюється)
+// Побудова індексного файлу (read data + write/sort idx)
 bool IndexSortBIN(const string& dataFname, const string& idxFname) {
-    ifstream dataFile(dataFname, ios::binary);
+    ifstream dataFile(dataFname, ios::binary); // read даних
     if (!dataFile.is_open()) {
         return false;
     }
@@ -122,23 +122,22 @@ bool IndexSortBIN(const string& dataFname, const string& idxFname) {
     dataFile.seekg(0, ios::end);
     int n = static_cast<int>(dataFile.tellg() / static_cast<streamoff>(sizeof(Student)));
 
-    // Спочатку записуємо в індексний файл номери записів 0, 1, ..., n-1
+    // Запис початкових індексів 0..n-1 (write)
     {
         ofstream initIdx(idxFname, ios::binary);
         if (!initIdx.is_open()) {
             return false;
         }
         for (int i = 0; i < n; i++) {
-            initIdx.write(reinterpret_cast<const char*>(&i), sizeof(int));
+            initIdx.write(reinterpret_cast<const char*>(&i), sizeof(int)); // write індексу
         }
     }
 
-    fstream idxFile(idxFname, ios::binary | ios::in | ios::out);
+    fstream idxFile(idxFname, ios::binary | ios::in | ios::out); // read + write індексів
     if (!idxFile.is_open()) {
         return false;
     }
 
-    // Сортуємо самі індекси в idxFile, порівнюючи відповідні записи з dataFile
     for (int i0 = 0; i0 < n - 1; i0++) {
         bool swapped = false;
         for (int i1 = 0; i1 < n - i0 - 1; i1++) {
@@ -160,12 +159,12 @@ bool IndexSortBIN(const string& dataFname, const string& idxFname) {
     return idxFile.good();
 }
 
-// 3. Бінарний пошук у фізично впорядкованому файлі (повертає індекс або -1)
+// Бінарний пошук у впорядкованому файлі (read)
 int BinSearchBIN(const string& fname,
                  const string& prizv,
                  int kurs,
                  int thirdMark) {
-    ifstream fin(fname, ios::binary);
+    ifstream fin(fname, ios::binary); // потік для read
     if (!fin.is_open()) {
         return -1;
     }
@@ -175,20 +174,19 @@ int BinSearchBIN(const string& fname,
     int L = 0;
     int R = n - 1;
 
-    // Звужуємо інтервал пошуку [L; R] вдвічі на кожному кроці
     while (L <= R) {
         int m = L + (R - L) / 2;
-        Student midRec = ReadRecord(fin, m);
+        Student midRec = ReadRecord(fin, m); // read середини
         int cmp = CompareWithKey(midRec, kurs, thirdMark, prizv.c_str());
         if (cmp == 0) {
-            return m; // студента знайдено
+            return m;
         }
         if (cmp < 0) {
-            L = m + 1; // шукаємо у правій половині
+            L = m + 1;
         } else {
-            R = m - 1; // шукаємо у лівій половині
+            R = m - 1;
         }
     }
 
-    return -1; // запис не знайдено
+    return -1;
 }

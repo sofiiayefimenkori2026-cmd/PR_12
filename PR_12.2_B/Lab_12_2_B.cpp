@@ -29,14 +29,14 @@ int main() {
     cout << "Лабораторна робота № 12.2 (Рівень В) — Варіант 8" << endl;
     cout << "Послідовний пошук у бінарному файлі структур з об'єднаннями\n";
 
-    // 1. Формуємо демонстраційний бінарний файл і виводимо таблицю
+    // Створення файлу (write) та вивід таблиці (read)
     if (!CreateDemoBIN(fname)) {
         cout << "Помилка створення бінарного файлу \"" << fname << "\"!" << endl;
         return 1;
     }
     PrintBIN(fname);
 
-    // 2. Виконуємо обидва завдання Варіанту 8 напряму по файлу
+    // Обчислення середніх і фізики 4/5 (read)
     SubjectAverages avg = CalcSubjectAveragesBIN(fname);
     int physGoodCount = CountPhysics4or5BIN(fname);
 

@@ -22,7 +22,7 @@ static bool IsCombiningMark(const string& s, size_t pos) {
            (b0 == 0xCD && b1 >= 0x80 && b1 <= 0xAF);
 }
 
-// Вирівнювання тексту по ширині клітинки з урахуванням кирилиці (UTF-8)
+// Вирівнювання тексту клітинки (UTF-8)
 static string FitCell(const string& raw, int width, bool rightAlign) {
     string out;
     int visible = 0;
@@ -61,7 +61,7 @@ static string FitCell(const string& raw, int width, bool rightAlign) {
     return rightAlign ? (string(pad, ' ') + out) : (out + string(pad, ' '));
 }
 
-// Безпечне зчитування цілого числа у заданому діапазоні
+// Введення цілого числа в діапазоні
 static int ReadIntRange(const string& prompt, int minVal, int maxVal) {
     int val = 0;
     while (true) {
@@ -75,7 +75,7 @@ static int ReadIntRange(const string& prompt, int minVal, int maxVal) {
     }
 }
 
-// Зручне створення одного запису Student із зануленням буфера prizv
+// Створення структури Student
 static Student MakeStudent(const char* prizv, int kurs, Spec spec,
                            int fiz, int mat, int thirdMark) {
     Student s{};
@@ -89,9 +89,9 @@ static Student MakeStudent(const char* prizv, int kurs, Spec spec,
     return s;
 }
 
-// Створюємо бінарний файл із 6 студентами (покриває всі 5 спеціальностей)
+// Запис демо-студентів у файл (write)
 bool CreateDemoBIN(const string& fname) {
-    ofstream fout(fname, ios::binary);
+    ofstream fout(fname, ios::binary); // потік для write
     if (!fout.is_open()) {
         return false;
     }
@@ -106,14 +106,14 @@ bool CreateDemoBIN(const string& fname) {
     };
 
     for (const Student& s : demo) {
-        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student));
+        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student)); // write запису
     }
     return fout.good();
 }
 
-// Формування бінарного файлу студентів вручну з клавіатури
+// Запис студентів із клавіатури (write)
 bool CreateBIN(const string& fname) {
-    ofstream fout(fname, ios::binary);
+    ofstream fout(fname, ios::binary); // потік для write
     if (!fout.is_open()) {
         return false;
     }
@@ -141,15 +141,15 @@ bool CreateBIN(const string& fname) {
         s.programuvannya = ReadIntRange(
             "  Оцінка з " + profSubjectName[s.spec] + " (2..5): ", 2, 5);
 
-        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student));
+        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student)); // write запису
     }
 
     return fout.good();
 }
 
-// Послідовне читання файлу та вивід 9-стовпцевої таблиці (Рівень В)
+// Читання файлу та вивід таблиці (read)
 void PrintBIN(const string& fname) {
-    ifstream fin(fname, ios::binary);
+    ifstream fin(fname, ios::binary); // потік для read
     if (!fin.is_open()) {
         cout << "Помилка відкриття файлу \"" << fname << "\"!" << endl;
         return;
@@ -177,7 +177,7 @@ void PrintBIN(const string& fname) {
 
     Student s{};
     int idx = 0;
-    while (fin.read(reinterpret_cast<char*>(&s), sizeof(Student))) {
+    while (fin.read(reinterpret_cast<char*>(&s), sizeof(Student))) { // read запису
         idx++;
         int thirdMark = s.programuvannya; // спільна пам'ять union
         cout << "| " << FitCell(to_string(idx), 2, true)

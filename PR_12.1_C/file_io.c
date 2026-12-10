@@ -8,14 +8,13 @@
 #include "file_io.h"
 #include <stdio.h>
 
-// Записуємо демонстраційний набір дійсних чисел у бінарний файл
+// Запис демо-чисел у файл (write)
 bool CreateDemoBIN_C(const char* fname) {
-    FILE* fout = fopen(fname, "wb"); // "wb" — запис у бінарному режимі
+    FILE* fout = fopen(fname, "wb"); // відкриття на запис (write)
     if (fout == NULL) {
         return false;
     }
 
-    // Містить і від'ємні, і невід'ємні числа (0.0 теж може бути sqrt(0))
     const double sample[] = {
         -4.50, 0.00, 9.25, -0.75, 16.00,
         -12.40, 2.50, -3.14, 0.01, -8.00
@@ -23,8 +22,7 @@ bool CreateDemoBIN_C(const char* fname) {
     const size_t count = sizeof(sample) / sizeof(sample[0]);
 
     for (size_t i = 0; i < count; i++) {
-        // Пишемо по одному числу double безпосередньо у файл
-        if (fwrite(&sample[i], sizeof(double), 1, fout) != 1) {
+        if (fwrite(&sample[i], sizeof(double), 1, fout) != 1) { // write числа
             fclose(fout);
             return false;
         }
@@ -34,9 +32,9 @@ bool CreateDemoBIN_C(const char* fname) {
     return true;
 }
 
-// Формування бінарного файлу дійсних чисел вручну з клавіатури
+// Запис чисел із клавіатури (write)
 bool CreateBIN_C(const char* fname) {
-    FILE* fout = fopen(fname, "wb");
+    FILE* fout = fopen(fname, "wb"); // відкриття на запис (write)
     if (fout == NULL) {
         return false;
     }
@@ -55,16 +53,16 @@ bool CreateBIN_C(const char* fname) {
             fclose(fout);
             return false;
         }
-        fwrite(&x, sizeof(double), 1, fout);
+        fwrite(&x, sizeof(double), 1, fout); // write числа
     }
 
     fclose(fout);
     return true;
 }
 
-// Послідовно читаємо числа double з бінарного файлу та виводимо на екран
+// Читання файлу та вивід на екран (read)
 void PrintBIN_C(const char* fname, const char* title) {
-    FILE* fin = fopen(fname, "rb"); // "rb" — читання у бінарному режимі
+    FILE* fin = fopen(fname, "rb"); // відкриття на читання (read)
     if (fin == NULL) {
         printf("Помилка відкриття файлу \"%s\"!\n", fname);
         return;
@@ -73,8 +71,7 @@ void PrintBIN_C(const char* fname, const char* title) {
     printf("%s (%s):\n", title, fname);
     double x = 0.0;
     int count = 0;
-    // Читаємо по одному числу, поки файл не закінчиться (без масиву)
-    while (fread(&x, sizeof(double), 1, fin) == 1) {
+    while (fread(&x, sizeof(double), 1, fin) == 1) { // read числа
         printf("  %8.2f", x);
         count++;
         if (count % 5 == 0) {

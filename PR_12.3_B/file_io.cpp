@@ -22,7 +22,7 @@ static bool IsCombiningMark(const string& s, size_t pos) {
            (b0 == 0xCD && b1 >= 0x80 && b1 <= 0xAF);
 }
 
-// Вирівнювання тексту по ширині клітинки з урахуванням кирилиці (UTF-8)
+// Вирівнювання тексту клітинки (UTF-8)
 static string FitCell(const string& raw, int width, bool rightAlign) {
     string out;
     int visible = 0;
@@ -61,7 +61,7 @@ static string FitCell(const string& raw, int width, bool rightAlign) {
     return rightAlign ? (string(pad, ' ') + out) : (out + string(pad, ' '));
 }
 
-// Безпечне зчитування цілого числа у діапазоні (контроль помилок користувача)
+// Введення цілого числа в діапазоні
 static int ReadIntRange(const string& prompt, int minVal, int maxVal) {
     int val = 0;
     while (true) {
@@ -123,14 +123,13 @@ static void PrintStudentRow(int rowNum, const Student& s) {
          << " |\n";
 }
 
+// Запис демо-студентів у файл (write)
 bool CreateDemoBIN(const string& fname) {
-    ofstream fout(fname, ios::binary);
+    ofstream fout(fname, ios::binary); // потік для write
     if (!fout.is_open()) {
         return false;
     }
 
-    // Набір студентів демонструє всі 3 ключі сортування:
-    // курс (зрост.), оцінка 3-го предмету (зрост.), прізвище (спад.)
     const Student demo[] = {
         MakeStudent("Коваль",    3, ME, 4, 4, 5),
         MakeStudent("Бойко",     2, KN, 5, 5, 5),
@@ -141,14 +140,14 @@ bool CreateDemoBIN(const string& fname) {
     };
 
     for (const Student& s : demo) {
-        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student));
+        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student)); // write запису
     }
     return fout.good();
 }
 
-// Формування бінарного файлу вручну з клавіатури
+// Запис студентів із клавіатури (write)
 bool CreateBIN(const string& fname) {
-    ofstream fout(fname, ios::binary);
+    ofstream fout(fname, ios::binary); // потік для write
     if (!fout.is_open()) {
         return false;
     }
@@ -176,13 +175,13 @@ bool CreateBIN(const string& fname) {
         s.programuvannya = ReadIntRange(
             "  Оцінка з " + profSubjectName[s.spec] + " (2..5): ", 2, 5);
 
-        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student));
+        fout.write(reinterpret_cast<const char*>(&s), sizeof(Student)); // write запису
     }
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return fout.good();
 }
 
-// Визначення кількості записів у файлі: розмір файлу в байтах / sizeof(Student)
+// Кількість записів у файлі (seekg + tellg)
 int GetRecordCountBIN(const string& fname) {
     ifstream fin(fname, ios::binary);
     if (!fin.is_open()) {
@@ -196,9 +195,9 @@ int GetRecordCountBIN(const string& fname) {
     return static_cast<int>(bytes / static_cast<streamoff>(sizeof(Student)));
 }
 
-// Послідовний вивід бінарного файлу у вигляді таблиці (Рівень В)
+// Читання файлу та вивід таблиці (read)
 void PrintBIN(const string& fname, const string& title) {
-    ifstream fin(fname, ios::binary);
+    ifstream fin(fname, ios::binary); // потік для read
     if (!fin.is_open()) {
         cout << "Помилка відкриття файлу \"" << fname << "\"!" << endl;
         return;
@@ -207,19 +206,19 @@ void PrintBIN(const string& fname, const string& title) {
     PrintTableHeader(title);
     Student s{};
     int row = 0;
-    while (fin.read(reinterpret_cast<char*>(&s), sizeof(Student))) {
+    while (fin.read(reinterpret_cast<char*>(&s), sizeof(Student))) { // read запису
         row++;
         PrintStudentRow(row, s);
     }
     cout << string(67, '=') << "\n";
 }
 
-// Вивід студентів у порядку індексного файлу idxFname через прямий доступ seekg
+// Вивід за індексним файлом (read idx -> seekg + read data)
 void PrintIndexSortedBIN(const string& dataFname,
                          const string& idxFname,
                          const string& title) {
-    ifstream dataFile(dataFname, ios::binary);
-    ifstream idxFile(idxFname, ios::binary);
+    ifstream dataFile(dataFname, ios::binary); // файл даних (read)
+    ifstream idxFile(idxFname, ios::binary);   // файл індексів (read)
     if (!dataFile.is_open() || !idxFile.is_open()) {
         cout << "Помилка відкриття файлу даних або індексного файлу!" << endl;
         return;
@@ -228,11 +227,11 @@ void PrintIndexSortedBIN(const string& dataFname,
     PrintTableHeader(title);
     int recIdx = 0;
     int row = 0;
-    while (idxFile.read(reinterpret_cast<char*>(&recIdx), sizeof(int))) {
+    while (idxFile.read(reinterpret_cast<char*>(&recIdx), sizeof(int))) { // read індексу
         dataFile.clear();
         dataFile.seekg(static_cast<streamoff>(recIdx) * static_cast<streamoff>(sizeof(Student)));
         Student s{};
-        if (dataFile.read(reinterpret_cast<char*>(&s), sizeof(Student))) {
+        if (dataFile.read(reinterpret_cast<char*>(&s), sizeof(Student))) { // read запису
             row++;
             PrintStudentRow(row, s);
         }
