@@ -1,0 +1,22 @@
+# Compiled binaries
+PR_12.1_C/Lab_12_1_C
+PR_12.1_CPP/Lab_12_1_CPP
+PR_12.2_B/Lab_12_2_B
+PR_12.3_B/Lab_12_3_B
+tests/UnitTest_12_1_C
+tests/UnitTest_12_1_CPP
+tests/UnitTest_12_2_B
+tests/UnitTest_12_3_B
+*.o
+*.out
+*.exe
+*.dSYM/
+
+# Generated binary data/index files
+*.dat
+*.idx
+*.bin
+
+# OS / Office temp files
+.DS_Store
+~$*.docx
